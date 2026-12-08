@@ -1,14 +1,9 @@
-// ============================================================
-// Static site generator.
-// Turns the client-rendered category.html?cat=x pages into real
-// static pages at clean URLs (/pimple-patches/, /korean-sunscreen/…)
-// because query-string URLs rank worse and rarely get cited by
-// AI overviews. Run: node build.js  → output in ./dist
-// ============================================================
+// Build the public, static pages served from ./dist. Run: node build.js
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
+const {renderCategory, renderSkin, pageHead, ORIGIN} = require("./render-guides.js");
 const SRC = __dirname;
 const OUT = path.join(SRC, "dist");
 
@@ -16,7 +11,9 @@ const OUT = path.join(SRC, "dist");
 const dataSrc = fs.readFileSync(path.join(SRC, "data.js"), "utf8");
 const dataContext = {};
 vm.createContext(dataContext);
-vm.runInContext(`${dataSrc}\n;this.CATEGORIES = CATEGORIES; this.SKIN_PROFILES = SKIN_PROFILES;`, dataContext);
+vm.runInContext(`${dataSrc}\n;this.CATEGORIES = CATEGORIES; this.SKIN_PROFILES = SKIN_PROFILES; this.PRODUCTS = PRODUCTS;`, dataContext);
+// Use the existing merchant URL builder unchanged, including its current settings.
+vm.runInContext(fs.readFileSync(path.join(SRC, "affiliate.js"), "utf8") + "\nthis.link = yesstyleLink;", dataContext);
 const CATS = Object.keys(dataContext.CATEGORIES);
 const SKINS = Object.values(dataContext.SKIN_PROFILES);
 if (!CATS.length) { console.error("no categories found in data.js"); process.exit(1); }
@@ -50,7 +47,6 @@ if (fs.existsSync(BLOG_SRC)) {
 
 // --- category pages at /{cat}/ ---
 const catTpl = fs.readFileSync(path.join(SRC, "category.html"), "utf8");
-const CATKEY_LINE = 'const catKey = new URLSearchParams(location.search).get("cat") || "pimple-patches";';
 
 // Pages generated one level below root share these asset and legacy-link rewrites.
 function nestedPage(html) {
@@ -72,10 +68,7 @@ function nestedPage(html) {
 }
 
 for (const cat of CATS) {
-  const html = nestedPage(catTpl.replace(
-    CATKEY_LINE,
-    `const catKey = ${JSON.stringify(cat)}; // baked at build time`
-  ));
+  const html = nestedPage(renderCategory(catTpl, cat, dataContext.CATEGORIES[cat], dataContext.PRODUCTS, dataContext.link));
   const dir = path.join(OUT, cat);
   fs.mkdirSync(dir);
   fs.writeFileSync(path.join(dir, "index.html"), html);
@@ -83,12 +76,8 @@ for (const cat of CATS) {
 
 // --- skin-type recommendations at /{skin.path}/ ---
 const skinTpl = fs.readFileSync(path.join(SRC, "skin-type.html"), "utf8");
-const SKINKEY_LINE = 'const skinKey = new URLSearchParams(location.search).get("skin") || "sensitive";';
 for (const [key, skin] of Object.entries(dataContext.SKIN_PROFILES)) {
-  const html = nestedPage(skinTpl.replace(
-    SKINKEY_LINE,
-    `const skinKey = ${JSON.stringify(key)}; // baked at build time`
-  ));
+  const html = nestedPage(renderSkin(skinTpl, key, skin, dataContext.CATEGORIES, dataContext.PRODUCTS, dataContext.link));
   const dir = path.join(OUT, skin.path);
   fs.mkdirSync(dir);
   fs.writeFileSync(path.join(dir, "index.html"), html);
@@ -104,6 +93,9 @@ for (const f of ["index.html", "quiz.html"]) {
     .replaceAll('category.html?cat=${key}', '/${key}/')
     .replaceAll('category.html?cat=${k}', '/${k}/')
     .replaceAll('category.html?cat=${answers.cat}', '${answers.cat}/');
+  const title = html.match(/<title>([^<]+)<\/title>/)[1].replaceAll("&amp;", "&");
+  const desc = html.match(/<meta name="description" content="([^"]+)"/)[1].replaceAll("&amp;", "&");
+  html = html.replace(/<title>[^<]+<\/title>\s*<meta name="description" content="[^"]+"\s*\/?>/, () => pageHead(title, desc, f === "index.html" ? "/" : "/quiz.html", "/images/beauty-editorial-ai.jpg"));
   fs.writeFileSync(path.join(OUT, f), html);
 }
 
@@ -119,7 +111,7 @@ const previewRoutes = [
 fs.writeFileSync(path.join(OUT, "manus-routes.json"), JSON.stringify({ routes: previewRoutes }, null, 2) + "\n");
 
 // --- sitemap + robots ---
-const BASE = "https://www.decodekbeauty.com"; // canonical production host; apex redirects here
+const BASE = ORIGIN; // canonical production host; apex redirects here
 const urls = ["", "quiz.html", ...CATS.map(c => `${c}/`), ...SKINS.map(s => `${s.path}/`), ...blogUrls];
 fs.writeFileSync(path.join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

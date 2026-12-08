@@ -4,29 +4,75 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Find Your Korean Skincare Match — Decode K-Beauty</title>
-<meta name="description" content="Answer 4 questions and get matched to the Korean skincare products that fit your skin type, concern and budget — with live YesStyle prices.">
+<meta name="description" content="Answer three questions to browse Korean beauty products by category, skin-type tags and concern tags. See which conditions match and which do not.">
 <meta name="google-site-verification" content="OelPNVXtkoXxN8f8sho1C7HrqtLXh4Zpw4z5itkQIRo">
-<script src="https://unpkg.com/lucide@latest"></script>
 <link rel="stylesheet" href="styles.css">
+<style>
+body:has(.quiz-shell) .nav-link i[data-lucide="chevron-down"]::after { display: inline-block; content: ""; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1px 1px 0; transform: translateY(-2px) rotate(45deg); }
+.quiz-shell .quiz-intro { margin: 8px 0 22px; color: var(--muted); }
+.quiz-shell .progress-summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 13px; margin-bottom: 8px; }
+.quiz-shell progress { display: block; width: 100%; height: 8px; margin-bottom: 22px; accent-color: var(--accent); }
+.quiz-shell .q-title { margin: 0 0 8px; font-size: 21px; scroll-margin-top: 110px; }
+.quiz-shell .q-help { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+.quiz-shell .opt { width: 100%; min-height: 46px; text-align: left; justify-content: space-between; font: inherit; }
+.quiz-shell .opt[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+.quiz-shell .option-mark { font-size: 12px; margin-left: 12px; }
+.quiz-shell .quiz-actions { flex-wrap: wrap; align-items: center; gap: 10px; }
+.quiz-shell button:disabled { opacity: .55; cursor: not-allowed; }
+.quiz-shell :is(button, a, [tabindex]):focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.quiz-shell .quiz-method { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 18px; color: var(--muted); font-size: 13px; }
+.quiz-shell .quiz-method summary { color: var(--ink); font-weight: 600; cursor: pointer; }
+.quiz-shell .quiz-method p { margin-top: 10px; }
+.quiz-shell #results-title { margin-top: 0; scroll-margin-top: 110px; }
+.quiz-shell .result-note { color: var(--muted); margin: 10px 0 18px; font-size: 14px; }
+.quiz-shell .answer-summary { font-size: 14px; margin-bottom: 18px; }
+.quiz-shell .result-group h3 { font-size: 18px; margin: 26px 0 8px; }
+.quiz-shell .result-group > p { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+.quiz-shell #results .rank-card { grid-template-columns: 112px minmax(0, 1fr); }
+.quiz-shell .tag-checks { list-style: none; font-size: 13px; color: var(--muted); }
+.quiz-shell .tag-checks li + li { margin-top: 5px; }
+.quiz-shell .tag-checks b { color: var(--ink); font-weight: 600; }
+.quiz-shell .buy-row { justify-content: flex-start; flex-wrap: wrap; }
+.quiz-shell .browse-category { margin-top: 22px; font-size: 14px; }
+@media (max-width: 720px) {
+  .quiz-shell #results .rank-card { grid-template-columns: 72px minmax(0, 1fr); gap: 12px; }
+}
+@media (max-width: 420px) {
+  .quiz-shell .quiz-actions .btn { padding: 10px 12px; }
+}
+</style>
 </head>
 <body>
 <header class="topbar">
   <div class="wrap">
     <a class="logo" href="index.html">Decode<span>K-Beauty</span></a>
-    <nav class="topnav" id="topnav"></nav>
+    <nav class="topnav" id="topnav" aria-label="Primary navigation"><a class="nav-link" href="/#rankings">Product guides</a> <a class="nav-link" href="/blog/">Blog</a></nav>
   </div>
 </header>
 
 <main class="wrap quiz-shell">
   <h1>Find your match</h1>
-  <p class="updated" style="margin-bottom:18px">4 questions · 30 seconds · matched from our tested rankings</p>
+  <p class="quiz-intro">Three questions: category, skin type and concern. Browse products with matching catalogue tags, not a prediction of how they will work for you.</p>
+
+  <div class="progress-summary">
+    <label for="quiz-progress">Quiz progress</label>
+    <span id="progress-text" aria-live="polite">Question 1 of 3</span>
+  </div>
+  <progress id="quiz-progress" value="0" max="3" aria-describedby="progress-text"></progress>
 
   <div class="quiz-card" id="quiz-card">
-    <div class="quiz-progress"><div id="bar" style="width:25%"></div></div>
     <div id="q-area"></div>
   </div>
 
-  <div id="results" style="display:none"></div>
+  <section id="results" aria-labelledby="results-title" style="display:none"></section>
+
+  <details class="quiz-method">
+    <summary>How the matching works</summary>
+    <p>We first keep only products in your chosen category. We then check whether each product carries the skin-type tag and concern tag you picked. Choosing “No single concern” skips the concern check. Missing or invalid lists do not count as matches.</p>
+    <p>Products with all selected tags appear first. Products matching only one of two selected tags appear separately as partial matches. We leave out products that match none of your choices. Within each group, products stay in catalogue order. Prices and ratings play no part in matching.</p>
+    <p>These catalogue labels do not establish effectiveness or safety for your skin. The quiz does not check ingredients, allergies, shade or finish preferences. Review the current ingredient list and product details before buying, especially if your skin is sensitive. Prices are not verified here; check the merchant for current price and availability.</p>
+  </details>
+  <noscript><p>This quiz needs JavaScript. You can still <a href="/">browse the product categories</a>.</p></noscript>
 </main>
 
 <footer>
@@ -43,64 +89,127 @@ renderNavigation();
 
 const QUESTIONS = [
   { key: "cat", title: "What are you shopping for?", opts: [
-    ["pimple-patches","Pimple patches","shield"],
-    ["korean-sunscreen","Sunscreen","sun"],
-    ["sheet-masks","Sheet masks","layers"],
-    ["snail-serum","Serum / essence","droplets"],
-    ["lip-tint","Lip tint","smile"],
-    ["cushion-foundation","Cushion foundation","circle-dot"],
+    ["pimple-patches", "Pimple patches"],
+    ["korean-sunscreen", "Sunscreen"],
+    ["sheet-masks", "Sheet masks"],
+    ["snail-serum", "Snail serum / essence"],
+    ["lip-tint", "Lip tint"],
+    ["cushion-foundation", "Cushion foundation"],
   ]},
   { key: "skin", title: "How would you describe your skin?", opts: [
-    ["oily","Oily — shine by midday","droplet"],
-    ["dry","Dry — tight or flaky","wind"],
-    ["combo","Combination — oily T-zone only","blend"],
-    ["sensitive","Sensitive — redness or stings","heart-pulse"],
-    ["acne","Acne-prone — regular breakouts","alert-circle"],
+    ["oily", "Oily — shine by midday"],
+    ["dry", "Dry — tight or flaky"],
+    ["combo", "Combination — oily T-zone only"],
+    ["sensitive", "Sensitive — redness or stings"],
+    ["acne", "Acne-prone — regular breakouts"],
   ]},
-  { key: "concern", title: "Your #1 concern right now?", opts: [
-    ["acne","Breakouts & acne marks","shield-off"],
-    ["hydration","Dehydration","waves"],
-    ["aging","Fine lines / firmness","timer"],
-    ["brightening","Dullness & dark spots","sparkles"],
-    ["redness","Redness & irritation","flame"],
-    ["none","No single concern","check"],
-  ]},
-  { key: "budget", title: "Budget per item?", opts: [
-    ["10","Under $10","wallet"],
-    ["20","Under $20","banknote"],
-    ["999","No limit","gem"],
+  { key: "concern", title: "What is your main concern right now?", opts: [
+    ["acne", "Breakouts & acne marks"],
+    ["hydration", "Dehydration"],
+    ["aging", "Fine lines / firmness"],
+    ["brightening", "Dullness & dark spots"],
+    ["redness", "Redness & irritation"],
+    ["none", "No single concern"],
   ]},
 ];
 
 const answers = {};
 let step = 0;
 
-function renderQ() {
-  const q = QUESTIONS[step];
-  document.getElementById("bar").style.width = ((step + 1) / QUESTIONS.length * 100) + "%";
-  document.getElementById("q-area").innerHTML = `
-    <div class="q-title">${q.title}</div>
-    ${q.opts.map(([v, label, icon]) => `
-      <button type="button" class="opt" data-v="${v}"><i data-lucide="${icon}" style="width:17px;height:17px;color:var(--accent)"></i>${label}</button>`).join("")}
-    <div class="quiz-actions">
-      ${step > 0 ? `<button class="btn ghost" id="back"><i data-lucide="arrow-left" style="width:14px;height:14px"></i> Back</button>` : "<span></span>"}
-    </div>`;
-  lucide.createIcons();
-  document.querySelectorAll(".opt").forEach(el => el.onclick = () => {
-    answers[q.key] = el.dataset.v;
-    step++;
-    step < QUESTIONS.length ? renderQ() : renderResults();
-  });
-  const back = document.getElementById("back");
-  if (back) back.onclick = () => { step--; renderQ(); };
+function escapeHtml(value) {
+  return String(value == null ? "" : value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
 }
 
-function score(p) {
-  let s = p.rating; // base: tested quality
-  if (p.skinTypes.includes(answers.skin)) s += 3;
-  if (answers.concern !== "none" && p.concerns.includes(answers.concern)) s += 3;
-  if (p.price <= Number(answers.budget)) s += 1.5;
-  return s;
+function answerLabel(key) {
+  const question = QUESTIONS.find(q => q.key === key);
+  const option = question && question.opts.find(([value]) => value === answers[key]);
+  return option ? option[1] : "Not selected";
+}
+
+function hasValidAnswer(question) {
+  return question.opts.some(([value]) => value === answers[question.key]);
+}
+
+function updateProgress(complete = false) {
+  const progress = document.getElementById("quiz-progress");
+  progress.value = complete ? QUESTIONS.length : step;
+  progress.setAttribute("aria-valuetext", complete ? "All three questions completed" : `${step} of ${QUESTIONS.length} steps completed`);
+  document.getElementById("progress-text").textContent = complete
+    ? "All 3 questions complete"
+    : `Question ${step + 1} of ${QUESTIONS.length}`;
+}
+
+function renderQ() {
+  const q = QUESTIONS[step];
+  document.getElementById("results").innerHTML = "";
+  document.getElementById("results").style.display = "none";
+  document.getElementById("quiz-card").style.display = "block";
+  updateProgress();
+  const area = document.getElementById("q-area");
+  area.innerHTML = `
+    <h2 class="q-title" id="question-title" tabindex="-1">${escapeHtml(q.title)}</h2>
+    <p class="q-help" id="question-help">Choose one answer, then select ${step === QUESTIONS.length - 1 ? "See results" : "Continue"}.</p>
+    <div role="group" aria-labelledby="question-title" aria-describedby="question-help">
+      ${q.opts.map(([value, label]) => `
+        <button type="button" class="opt" data-v="${value}" aria-pressed="${answers[q.key] === value}">
+          <span>${escapeHtml(label)}</span><span class="option-mark" aria-hidden="true">${answers[q.key] === value ? "Selected" : ""}</span>
+        </button>`).join("")}
+    </div>
+    <div class="quiz-actions">
+      ${step > 0 ? '<button type="button" class="btn ghost" id="back">Back</button>' : ""}
+      <button type="button" class="btn ghost" id="restart">Start over</button>
+      <button type="button" class="btn" id="next" ${hasValidAnswer(q) ? "" : "disabled"}>${step === QUESTIONS.length - 1 ? "See results" : "Continue"}</button>
+    </div>`;
+  area.querySelectorAll(".opt").forEach(button => {
+    button.onclick = () => {
+      answers[q.key] = button.dataset.v;
+      area.querySelectorAll(".opt").forEach(option => {
+        const selected = option.dataset.v === answers[q.key];
+        option.setAttribute("aria-pressed", String(selected));
+        option.querySelector(".option-mark").textContent = selected ? "Selected" : "";
+      });
+      document.getElementById("next").disabled = false;
+    };
+  });
+  document.getElementById("next").onclick = () => {
+    if (!hasValidAnswer(q)) return;
+    if (step === QUESTIONS.length - 1) renderResults();
+    else { step++; renderQ(); }
+  };
+  const back = document.getElementById("back");
+  if (back) back.onclick = () => { step--; renderQ(); };
+  document.getElementById("restart").onclick = restartQuiz;
+  document.getElementById("question-title").focus();
+}
+
+function restartQuiz() {
+  Object.keys(answers).forEach(key => delete answers[key]);
+  step = 0;
+  document.getElementById("results").innerHTML = "";
+  renderQ();
+}
+
+// null means a tag list is unavailable, not a positive match.
+function tagMatch(list, selected) {
+  return Array.isArray(list) ? list.includes(selected) : null;
+}
+
+function assessProduct(product, selected = answers) {
+  const skin = tagMatch(product.skinTypes, selected.skin);
+  const concernSelected = selected.concern !== "none";
+  const concern = concernSelected ? tagMatch(product.concerns, selected.concern) : null;
+  const all = skin === true && (!concernSelected || concern === true);
+  const any = skin === true || (concernSelected && concern === true);
+  return { p: product, skin, concern, concernSelected, all, any };
+}
+
+function findMatches(products, selected = answers) {
+  const pool = (Array.isArray(products) ? products : []).filter(p => p && p.cat === selected.cat);
+  const checked = pool.map(p => assessProduct(p, selected));
+  // Filtering preserves database order within each group. No price/rating tie-breaker.
+  return { pool, full: checked.filter(match => match.all), partial: checked.filter(match => match.any && !match.all) };
 }
 
 const BRAND_COLORS = {
@@ -111,43 +220,71 @@ const BRAND_COLORS = {
   "Mizon":"#2563eb","Jumiso":"#f97316","Purito":"#84cc16",
 };
 
-function renderResults() {
-  document.getElementById("quiz-card").style.display = "none";
-  const pool = PRODUCTS.filter(p => p.cat === answers.cat);
-  const max = Math.max(...pool.map(score));
-  const matches = pool.map(p => ({p, s: score(p)})).sort((a, b) => b.s - a.s).slice(0, 3);
-  document.getElementById("results").style.display = "block";
-  document.getElementById("results").innerHTML = `
-    <h2 style="margin-top:0">Your matches</h2>
-    <p class="section-note">Scored against your skin type, concern and budget from ${CATEGORIES[answers.cat].name.toLowerCase()} we've tested.</p>
-    ${matches.map(({p, s}, i) => `
-      <article class="rank-card ${i === 0 ? "first" : ""}">
-        <div class="rank-badge">${i + 1}</div>
-        <div class="p-visual" style="background:${BRAND_COLORS[p.brand] || "#555"}">${p.brand.replace(" ", "<br>")}<img class="p-img" src="images/${p.id}.jpg" alt="${p.brand}" loading="lazy" onerror="this.remove()"></div>
-        <div class="p-body">
-          <div class="brand">${p.brand}</div>
-          <h3>${p.name}</h3>
-          <div class="p-meta">
-            <span class="match-score">Match ${Math.round(s / (max || 1) * 100)}%</span>
-            <span class="meter"><div style="width:${Math.round(s / (max || 1) * 100)}%"></div></span>
-            <span class="stars">${"★".repeat(Math.round(p.rating))} <b>${p.rating}</b></span>
-          </div>
-          <div class="tags">${p.tags.map(t => `<span class="tag">${t}</span>`).join("")}</div>
-          <div class="buy-row">
-            <span class="price">$${p.price.toFixed(2)} <small>on YesStyle</small></span>
-            <a class="btn" href="${yesstyleLink(p)}" target="_blank" rel="sponsored noopener">
-              <i data-lucide="external-link" style="width:14px;height:14px"></i> Check Price
-            </a>
-          </div>
+function tagExplanation(kind, state, label) {
+  if (state === null) return `${kind} tags unavailable; no match assumed for <b>${escapeHtml(label)}</b>.`;
+  return state ? `${kind} tag present: <b>${escapeHtml(label)}</b>.` : `${kind} tag not present: <b>${escapeHtml(label)}</b>.`;
+}
+
+function renderMatch(match) {
+  const p = match.p;
+  return `
+    <article class="rank-card" data-product-id="${escapeHtml(p.id)}">
+      <div class="p-visual" style="background:${BRAND_COLORS[p.brand] || "#555"}">${escapeHtml(p.brand).replace(" ", "<br>")}<img class="p-img" src="images/${escapeHtml(p.id)}.jpg" alt="${escapeHtml(p.brand)}" loading="lazy" onerror="this.remove()"></div>
+      <div class="p-body">
+        <div class="brand">${escapeHtml(p.brand)}</div>
+        <h3>${escapeHtml(p.name)}</h3>
+        <ul class="tag-checks">
+          <li>${tagExplanation("Skin-type", match.skin, answerLabel("skin"))}</li>
+          <li>${match.concernSelected ? tagExplanation("Concern", match.concern, answerLabel("concern")) : "No concern selected; concern tags were not checked."}</li>
+        </ul>
+        <div class="buy-row">
+          <a class="btn" href="${escapeHtml(yesstyleLink(p))}" target="_blank" rel="sponsored noopener">${p.search ? "Search on YesStyle" : "View on YesStyle"}</a>
         </div>
-      </article>`).join("")}
-    <button class="btn ghost" id="restart" style="margin-top:8px"><i data-lucide="rotate-ccw" style="width:14px;height:14px"></i> Start over</button>
-    <p style="margin-top:16px;font-size:13px;color:var(--muted)">Want the full comparison? See all tested ${CATEGORIES[answers.cat].name.toLowerCase()} → <a href="category.html?cat=${answers.cat}">${CATEGORIES[answers.cat].h1}</a></p>`;
-  lucide.createIcons();
-  document.getElementById("restart").onclick = () => {
-    step = 0; document.getElementById("results").style.display = "none";
-    document.getElementById("quiz-card").style.display = "block"; renderQ();
-  };
+      </div>
+    </article>`;
+}
+
+function renderResults() {
+  const incomplete = QUESTIONS.findIndex(q => !hasValidAnswer(q));
+  if (incomplete !== -1) { step = incomplete; renderQ(); return; }
+  const { pool, full, partial } = findMatches(typeof PRODUCTS === "undefined" ? [] : PRODUCTS);
+  let title;
+  let note;
+  if (!pool.length) {
+    title = "No products available in this category";
+    note = "There are no products in the currently loaded catalogue for this category. Try another category or browse the category page.";
+  } else if (!full.length && !partial.length) {
+    title = "No tag matches found";
+    note = "No product in this category has any of your selected tags. We have not substituted unrelated products. You can change your answers or browse the category.";
+  } else if (!full.length) {
+    title = "Partial tag matches only";
+    note = "No product in this category has both selected tags. Each option below matches only one condition, not both.";
+  } else {
+    title = "Products with matching tags";
+    note = answers.concern === "none"
+      ? "These products have your selected skin-type tag. No concern check was applied."
+      : "The first group has both your selected skin-type and concern tags. Any partial matches are listed separately below.";
+  }
+  document.getElementById("q-area").innerHTML = "";
+  document.getElementById("quiz-card").style.display = "none";
+  updateProgress(true);
+  const results = document.getElementById("results");
+  results.style.display = "block";
+  results.innerHTML = `
+    <h2 id="results-title" tabindex="-1">${title}</h2>
+    <p class="answer-summary"><b>Category:</b> ${escapeHtml(answerLabel("cat"))}<br><b>Skin:</b> ${escapeHtml(answerLabel("skin"))}<br><b>Concern:</b> ${escapeHtml(answerLabel("concern"))}</p>
+    <p class="result-note">${note}</p>
+    <p class="result-note">A tag tells you why an item appears, not how your skin will respond. Options within each group appear in catalogue order.</p>
+    ${full.length ? `<section class="result-group" aria-labelledby="full-title"><h3 id="full-title">All selected tags present</h3><p>${answers.concern === "none" ? "Skin-type tag only; concern check skipped." : "Both selected tags are present."}</p>${full.map(renderMatch).join("")}</section>` : ""}
+    ${partial.length ? `<section class="result-group" aria-labelledby="partial-title"><h3 id="partial-title">Partial tag matches</h3><p>One selected tag is present; the other is absent or unavailable. These are not matches for both conditions.</p>${partial.map(renderMatch).join("")}</section>` : ""}
+    <div class="quiz-actions">
+      <button type="button" class="btn ghost" id="edit-answers">Back to answers</button>
+      <button type="button" class="btn ghost" id="restart">Start over</button>
+    </div>
+    <p class="browse-category"><a href="/${answers.cat}/">Browse all ${escapeHtml(answerLabel("cat").toLowerCase())}</a></p>`;
+  document.getElementById("edit-answers").onclick = () => { step = QUESTIONS.length - 1; renderQ(); };
+  document.getElementById("restart").onclick = restartQuiz;
+  document.getElementById("results-title").focus();
 }
 
 renderQ();

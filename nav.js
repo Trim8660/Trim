@@ -1,10 +1,10 @@
 // Shared three-section navigation. Root URLs work on every generated page.
 const CATEGORY_MENU_DESCRIPTIONS = {
   "pimple-patches": "Hydrocolloid and targeted spot care",
-  "korean-sunscreen": "Daily SPF for every skin type",
+  "korean-sunscreen": "Texture and regional SPF labels",
   "sheet-masks": "Hydration, soothing and glow",
-  "snail-serum": "Essences and barrier support",
-  "lip-tint": "Gloss, velvet and longwear",
+  "snail-serum": "Essence or serum textures",
+  "lip-tint": "Glossy and velvet finishes",
   "cushion-foundation": "Coverage, finish and shade range",
 };
 
@@ -29,10 +29,10 @@ function renderNavigation(activeSection = "", activeKey = "") {
   nav.setAttribute("aria-label", "Primary navigation");
   nav.innerHTML = `
     <details class="nav-item ${activeSection === "rankings" ? "active" : ""}">
-      <summary class="nav-link">Rankings<i data-lucide="chevron-down"></i></summary>
+      <summary class="nav-link">Product guides<i data-lucide="chevron-down"></i></summary>
       <div class="nav-menu">
         ${rankings}
-        <a class="menu-all" href="/">All rankings<i data-lucide="arrow-up-right"></i></a>
+        <a class="menu-all" href="/#rankings">All product guides<i data-lucide="arrow-up-right"></i></a>
       </div>
     </details>
     <details class="nav-item ${activeSection === "skin" ? "active" : ""}">

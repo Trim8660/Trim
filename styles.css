@@ -619,3 +619,17 @@ body.blog-page { background: var(--panel); }
   .winter-product { grid-template-columns: 1fr; }
   .winter-product > img { width: 120px; height: 120px; }
 }
+
+/* Product guides: make room for the selection notes in place of a rank column. */
+.category-page .rank-card { grid-template-columns: 112px minmax(0, 1fr) auto; }
+.category-page .buy-block { padding-top: 0; }
+.category-page table.cmp { min-width: 540px; }
+.category-page table.cmp tbody th { background: transparent; text-transform: none; font-size: inherit; color: var(--ink); white-space: normal; }
+.category-page .method a, .skin-page .rec-category a { text-decoration: underline; text-underline-offset: .17em; }
+@media (max-width: 960px) {
+  .category-page .rank-card { grid-template-columns: 96px minmax(0, 1fr); }
+  .category-page .buy-block { grid-column: 2; padding-top: 0; align-items: flex-start; }
+}
+@media (max-width: 720px) {
+  .category-page .rank-card { grid-template-columns: 72px minmax(0, 1fr); }
+}
